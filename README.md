@@ -32,3 +32,16 @@ Candidate Libraries used for AtlasMS:
 
 ## Usage
 This workflow works whether the user wants to expand AtlasMS or build a new aggregated spectral library.
+The user has to provide the paths needed in the beginning of "workflow.ipynb" notebook:
+1. cecscreen_path = Chemical List CECSCREEN excel file
+2. pubchemlite_path = CSV file with PubChemLite annotations
+3. norman_folder_path= path with the folder of the 18 csv files used from NORMAN
+4. library_folder_path = Folder with candidate spectral libraries
+5. user_db_path = Path to another excel or csv file with exposomics annotations.
+      The workflow searhes for an "InChIKey" column, parses it and uses the info to store new annotations in the metadata. It searches for matches         of the full InChIKey and the first block (first 14 characters), and stores the info under two new metadata keys, using the name of the file           provided. For example:
+           user_db file name: mzCloud_Compounds.csv then the metadata keys will be:
+           MZCLOUD_COMPOUNDS_FULL=TRUE/FALSE
+           MZCLOUD_COMPOUNDS_14=TRUE/FALSE
+           
+
+All files used for this specific project are available at:
