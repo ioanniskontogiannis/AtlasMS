@@ -1,4 +1,11 @@
-# automated_spectral_library_processing
+# AtlasMS
 Development of an Automated Workflow for MS² Spectral Library Processing, Quality Assessment and Tagging of Food and Environmental Contaminants
-Testing if the commit works.
-# test number 2 and 3
+
+## Overview
+This workflow is divided into 5 different sections:
+1. Metadata Harmonization
+2. Spectral Cleaning
+3. Exposomics Metadata Tagging
+4. Spectral Deduplication
+5. Spectral Quality Assessment
+
