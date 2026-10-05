@@ -31,3 +31,4 @@ Candidate Libraries used for AtlasMS:
 4.	A db file (SQLite database) containing the unique hashes (unique spectrum representations) of all added spectra
 
 ## Usage
+This workflow works whether the user wants to expand AtlasMS or build a new aggregated spectral library.
