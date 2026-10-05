@@ -1,5 +1,7 @@
 # AtlasMS
-Development of an Automated Workflow for MS² Spectral Library Processing, Quality Assessment and Tagging of Food and Environmental Contaminants
+AtlasMS is a comprehensive MS² spectral library for food and environmental contaminants, together with the automated workflow used for its construction, harmonization, annotation, quality assessment, and maintenance. This is a resusable and scalable workflow. Users can add more LC-MS/MS spectra and expand AtlasMS.
+ 
+The project integrates spectra from multiple public repositories and applies a reproducible processing pipeline to generate a curated, exposomics-oriented spectral resource for suspect screening and non-target analysis.
 
 ![Workflow overview](overview_figure.png)
 
@@ -12,9 +14,19 @@ This workflow is divided into 5 different sections:
 5. Spectral Quality Assessment
 
 ## Input
+The candidate spectral libraries can be in multiple input formats: mzML, JSON, MGF, MSP, mzXML, USI, and pickle
 
+Candidate Libraries used for AtlasMS:
+- GNPS
+- MoNA
+- MassBank
+- MSnLib
+- Enveda-180
 
 ## Output
-
+1.	An MGF file of the harmonized megalibrary
+2.	An MGF file containing the filtered out spectra for further examination
+3.	A TXT file containing a global removal report listing how many spectra each function filtered out
+4.	A db file (SQLite database) containing the unique hashes (unique spectrum representations) of all added spectra
 
 ## Usage
