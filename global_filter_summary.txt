@@ -1,1 +1,0 @@
-require_fragments_lower_than_precursor: 6

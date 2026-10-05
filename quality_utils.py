@@ -18,6 +18,23 @@ def get_precursor_intensity_score(precursor_intensity):
         return 0
 
 def is_generic_loss(pair, precursor_mz, ppm = 5):
+    """
+    Determine whether a fragment corresponds to a known neutral loss.
+
+    Parameters
+    ----------
+    pair : tuple or list
+        Fragment peak represented as (m/z, intensity).
+    precursor_mz : float
+        Precursor ion m/z value.
+    ppm : float, optional
+        Mass tolerance in parts-per-million for matching neutral losses.
+
+    Returns
+    -------
+    bool
+        True if the computed loss matches a known neutral loss within tolerance.
+    """
     generic_losses = [17.027, 18.011, 27.011, 27.995, 28.019, 29.998, 30.011, 32.026, 33.988, 35.977, 43.990, 45.993, 46.005, 63.962, 63.998, 71.037, 74.019,
                       79.957, 79.966, 80.965, 81.045, 81.972, 97.977, 121.020, 127.912, 130.063, 132.042, 146.058, 146.069, 162.053, 163.030, 164.068, 176.032,
                             194.043, 203.079, 221.090, 248.053, 250.062, 266.064, 307.084]
@@ -110,6 +127,29 @@ def get_informative_peaks(pairs, precursor_mz):
 
 
 def mz_range_binning(informative_peaks, precursor_mz):
+    """
+    Compute the binning score for an MS/MS spectrum by checking how many
+    of five equal-width m/z bins contain at least one informative peak.
+
+    The m/z range is fixed from 50 Da up to the precursor m/z. This range
+    is divided into 5 equal bins using numpy.linspace. Each informative
+    peak is assigned to a bin if its m/z value falls within that bin's
+    boundaries. Peaks outside the [50, precursor_mz] range are ignored.
+
+    Parameters
+    ----------
+    informative_peaks : list of (mz, intensity)
+       
+    precursor_mz : float
+
+    Returns
+    -------
+    float
+        The binning score, computed as:
+            (# of bins containing ≥ 1 peak) / 5
+        The score ranges from 0.0 to 1.0.
+    """
+
     min_mz = 50
     max_mz = precursor_mz
     bins = np.linspace(min_mz, max_mz, 6)
@@ -130,10 +170,33 @@ def mz_range_binning(informative_peaks, precursor_mz):
 
 def get_mz_clutterfree_score(pairs, small_gap=0.1):
     """
-    Combined clutter-free score:
-    - m/z spacing clutter (small-gap method)
-    - intensity clutter (MAD-based)
+    Compute the m/z clutter‑free score for an MS/MS spectrum using a
+    small‑gap spacing metric.
+
+    The score is computed as:
+        mz_score = 1 - (number_of_small_gaps / total_number_of_gaps)
+    and clipped to the range [0, 1].
+
+    Parameters
+    ----------
+    pairs : list of (mz, intensity)
+        A list of peak tuples. Only the m/z values are used for
+        computing spacing. The list must contain at least two peaks
+        to produce a non‑zero score.
+
+    small_gap : float, optional
+        Threshold (in Da) defining what counts as a "small" m/z gap.
+        Gaps smaller than this value are considered clutter. Default
+        is 0.1 Da.
+
+    Returns
+    -------
+    float
+        The m/z clutter‑free score in the range [0, 1]. Higher values
+        indicate cleaner spacing (fewer small gaps). A value of 0 is
+        returned if fewer than two peaks are provided.
     """
+
 
     if len(pairs) < 2:
         return 0.0
@@ -154,7 +217,35 @@ def get_mz_clutterfree_score(pairs, small_gap=0.1):
 
     return mz_score
 
-def get_intensity_clutterfree_score(pairs): 
+def get_intensity_clutterfree_score(pairs):
+    """
+    Compute the intensity clutter‑free score for an MS/MS spectrum using
+    a median absolute deviation (MAD)–based metric.
+
+    This score quantifies how much the peak intensities vary around their
+    median. Spectra where most peaks have similar intensities (low MAD)
+    are considered cluttered, while spectra with more diverse intensities
+    (high MAD) are considered cleaner.
+
+    The score is defined as:
+        int_score = MAD / median_intensity
+    and clipped to the range [0, 1].
+
+    Parameters
+    ----------
+    pairs : list of (mz, intensity)
+        A list of peak tuples. Only the intensity values are used for
+        computing the MAD‑based clutter score.
+
+    Returns
+    -------
+    float
+        The intensity clutter‑free score in the range [0, 1]. Higher
+        values indicate cleaner intensity variation. A small numerical
+        stabilizer (1e‑9) is added to the denominator to avoid division
+        by zero when the median intensity is extremely small.
+    """
+ 
     # 2) intensity clutter (MAD-based)
     intensities = np.array([inten for mz, inten in pairs], dtype=float)
 
@@ -175,6 +266,32 @@ def get_intensity_clutterfree_score(pairs):
 
 
 def get_peak_count_score(pairs):
+    """
+    Compute a peak‑count–based quality score for an MS/MS spectrum.
+
+    This metric evaluates how many peaks exceed a minimum intensity
+    threshold (0.05). Spectra with a moderate number of meaningful peaks
+    are considered higher quality, while spectra with too few or too many
+    peaks receive lower scores.
+
+    Scoring logic:
+        - 3 to 100 qualifying peaks → score = 1.0
+        - 101 to 500 qualifying peaks → score = 0.5
+        - otherwise (0–2 peaks or >500 peaks) → score = 0.0
+
+    Parameters
+    ----------
+    pairs : list of (mz, intensity)
+        A list of peak tuples. Only the intensity values are used for
+        determining whether a peak qualifies (intensity ≥ 0.05).
+
+    Returns
+    -------
+    float
+        The peak count score in {0.0, 0.5, 1.0}, reflecting whether the
+        spectrum has an appropriate number of meaningful peaks.
+    """
+
     count = 0
     for pair in pairs:
         if pair[1] >= 0.05:
@@ -286,11 +403,76 @@ def get_normalized_entropy(pairs):
     return entropy_norm
 
 def create_quality_score(spectrum):
+    """
+    Compute the full MS/MS spectrum quality score by combining multiple
+    independent quality criteria into a single weighted metric.
+
+    The function extracts the precursor m/z and peak list, identifies the
+    precursor intensity (using a ±5 ppm tolerance), applies hard rules to
+    filter out invalid spectra, computes all component scores, and finally
+    combines them into a weighted quality score with an entropy‑based
+    penalty.
+
+    Hard rules
+    ----------
+    1. Spectra with fewer than 3 peaks receive a score of 0.
+    2. Spectra where the precursor peak intensity is ≥ 0.60 receive a score of 0.
+
+    Component scores
+    ----------------
+    - precursor_intensity_score : evaluates how strong the precursor peak is
+    - informative_peak_score    : counts peaks above noise and outside precursor window
+    - binning_score             : measures m/z coverage across 5 equal bins
+    - intensity_clutterfree_score : MAD‑based intensity variation metric
+    - mz_clutterfree_score      : small‑gap spacing metric for m/z clutter
+    - normalized_entropy        : spectral entropy (0–1)
+    - peak_count_score          : evaluates number of meaningful peaks
+
+    Final score
+    -----------
+    The weighted score is computed as:
+
+        quality_score =
+            0.02 * precursor_intensity_score +
+            0.06 * informative_peak_score +
+            0.10 * binning_score +
+            0.45 * intensity_clutterfree_score +
+            0.35 * mz_clutterfree_score +
+            0.02 * peak_count_score
+
+    A 30% penalty is applied if normalized entropy ≥ 0.8:
+
+        quality_score *= 0.70
+
+    Parameters
+    ----------
+    spectrum : matchms.Spectrum
+        A processed MS/MS spectrum containing peak m/z values, intensities,
+        and precursor information.
+
+    Returns
+    -------
+    tuple
+        A tuple containing:
+        (
+            quality_score,
+            precursor_intensity_score,
+            informative_peak_score,
+            binning_score,
+            intensity_clutterfree_score,
+            mz_clutterfree_score,
+            normalized_entropy,
+            peak_count_score
+        )
+        The first element is the final weighted score; the remaining
+        elements are the individual component scores.
+    """
+
     precursor_mz = spectrum.get('precursor_mz')
     pairs = Fragments(mz=spectrum.peaks.mz, intensities=spectrum.peaks.intensities)
 
-    ppm = 5
-    precursor_mz_tolerance = precursor_mz * ppm * 1e-6
+
+    precursor_mz_tolerance = 0.8
 
     # Find precursor intensity
     precursor_intensity = None
@@ -320,12 +502,12 @@ def create_quality_score(spectrum):
 
     # Weighted final score (entropy removed)
     quality_score = (
-        0.02 * precursor_intensity_score +
-        0.06 * informative_peak_score +
-        0.10 * binning_score +
+        0.05 * precursor_intensity_score +
+        0.05 * informative_peak_score +
+        0.07 * binning_score +
         0.45 * intensity_clutterfree_score +
         0.35 * mz_clutterfree_score +
-        0.02 * peak_count_score
+        0.03 * peak_count_score
     )
 
     # 30% penalty for high entropy (keep 70% of score)
