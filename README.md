@@ -4,6 +4,7 @@ AtlasMS is a comprehensive MS² spectral library for food and environmental cont
 The project integrates spectra from multiple public repositories and applies a reproducible processing pipeline to generate a curated, exposomics-oriented spectral resource for suspect screening and non-target analysis.
 
 ![Workflow overview](overview_figure.png)
+*Figure. General representation of the workflow. GNPS, MoNA, Enveda-180, MSnLib, and MassBank were used as input candidate spectral libraries. Each library underwent the five different processing steps of the workflow (metadata harmonization, spectral cleaning, exposomics metadata tagging, spectral deduplication, and quality assessment score), resulting in an aggregated cleaned and harmonized “megalibrary”. The output of the workflow is the MGF file of the harmonized megalibrary, the SQLite database with the list of unique hashes (entries) in the megalibrary. In addition, an MGF file of the spectra that did not pass the requirements of the workflow and were filtered out, alongside a TXT file of the filtered-out report that states how many spectra were discarded by each function.*
 
 ## Overview
 This workflow is divided into 5 different sections:
