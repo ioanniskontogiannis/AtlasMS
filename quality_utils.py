@@ -97,6 +97,11 @@ def remove_isotopes(pairs, mz_tol=0.001, iso_spacing=1.003355, max_iso=3):
 
 
 def get_informative_peaks(pairs, precursor_mz):
+    """
+    Combines the previous criteria for informative peaks: non- isotopic peaks,
+    non generic neutral losses, and intensity threshold of 5%. Depending on
+    the number of informative peaks found, returns the informative peak score.
+    """
     # 1. Remove isotopes first
     cleaned_pairs = remove_isotopes(pairs)
 
@@ -307,92 +312,10 @@ def get_peak_count_score(pairs):
 
 
 
-# def create_quality_score(spectrum):
-#     precursor_mz = spectrum.get('precursor_mz')
-#     pairs = Fragments(mz=spectrum.peaks.mz, intensities=spectrum.peaks.intensities)
-
-#     ppm = 5
-#     precursor_mz_tolerance = precursor_mz * ppm * 1e-6
-
-#     # Find precursor intensity (max intensity among peaks within tolerance)
-#     precursor_intensity = None
-#     for mz, inten in pairs:
-#         if abs(precursor_mz - mz) <= precursor_mz_tolerance:
-#             if precursor_intensity is None or inten > precursor_intensity:
-#                 precursor_intensity = inten
-
-#     # -------------------------
-#     # Hard rule 1: too few peaks
-#     # -------------------------
-#     if len(pairs) < 3:
-#         return (0.0, 0, 0, 0, 0, 0, 0, 0)
-
-#     # -------------------------
-#     # Hard rule 2: precursor too intense
-#     # -------------------------
-#     if precursor_intensity is not None and precursor_intensity >= 0.60:
-#         return (0.0, 0, 0, 0, 0, 0, 0, 0)
-
-
-#     # -------------------------
-#     # Compute all component scores
-#     # -------------------------
-#     precursor_intensity_score = get_precursor_intensity_score(precursor_intensity)
-#     informative_peaks, informative_peak_score = get_informative_peaks(
-#         pairs=pairs, precursor_mz=precursor_mz
-#     )
-#     binning_score = mz_range_binning(informative_peaks, precursor_mz)
-#     mz_clutterfree_score = get_mz_clutterfree_score(pairs=pairs)
-#     intensity_clutterfree_score = get_intensity_clutterfree_score(pairs=pairs)
-#     entropy_score = get_entropy_score(pairs=pairs)
-#     peak_count_score = get_peak_count_score(pairs=pairs)
-
-#     # Weighted final score
-#     quality_score = (
-#         0.05 * precursor_intensity_score +
-#         0.08 * informative_peak_score +
-#         0.10 * binning_score +
-#         0.25 * intensity_clutterfree_score +
-#         0.20 * mz_clutterfree_score +
-#         0.30 * entropy_score +
-#         0.02 * peak_count_score
-#     )
-
-#     return (
-#         quality_score,
-#         precursor_intensity_score,
-#         informative_peak_score,
-#         binning_score,
-#         intensity_clutterfree_score,
-#         mz_clutterfree_score,
-#         entropy_score,
-#         peak_count_score
-#     )
-
-def get_entropy_score(pairs, low=0.4, high=0.8):
-    N = len(pairs)
-    if N <= 1:
-        return 0.0
-
-    raw_entropy = me.calculate_spectral_entropy(pairs)
-    entropy_norm = raw_entropy / np.log(N)
-
-    # Too simple: [0, low] → from 0 to 1 linearly
-    if entropy_norm <= low:
-        return entropy_norm / low
-
-    # Middle zone: (low, 0.6) → perfect score
-    if low < entropy_norm < 0.6:
-        return 1.0
-
-    # Good zone: [0.6, high] → from 1 to 0 linearly
-    if 0.6 <= entropy_norm <= high:
-        return (entropy_norm - 0.6) / (high - 0.6)
-
-    # Noise: > high → 0
-    return 0.0
-
 def get_normalized_entropy(pairs):
+    """
+    Using ms_entropy calculate the normalized spectral entropy
+    """
     N = len(pairs)
     if N <= 1:
         return 0.0
@@ -403,6 +326,43 @@ def get_normalized_entropy(pairs):
     return entropy_norm
 
 def create_quality_score(spectrum):
+    """
+    Calculate a quality assessment score for an MS/MS spectrum.
+
+    The score combines multiple quality metrics describing fragmentation
+    characteristics and spectral cleanliness. Scores range from 0 to 1,
+    where higher values indicate higher-quality spectra.
+
+    The following hard filters are applied before score calculation:
+    - Spectra containing fewer than three peaks receive a score of 0.
+    - Spectra with a precursor ion intensity greater than or equal to 0.60
+      receive a score of 0.
+
+    The final score is calculated as a weighted combination of:
+    - Precursor intensity score
+    - Informative fragment peak score
+    - m/z range binning score
+    - m/z clutter-free score
+    - Intensity clutter-free score
+    - Peak count score
+
+    Normalized spectral entropy is not included directly in the weighted
+    score. Instead, spectra with a normalized entropy of 0.8 or higher
+    receive a 30% penalty to the final score.
+
+    Parameters
+    ----------
+    spectrum : matchms.Spectrum
+        Spectrum object containing fragment m/z values, intensities,
+        and precursor m/z information.
+
+    Returns
+    -------
+    float
+        Quality score ranging from 0 to 1, where higher values indicate
+        spectra with better fragmentation patterns and lower spectral
+        clutter. Returns 0 for spectra failing one of the hard filters.
+    """
 
     precursor_mz = spectrum.get('precursor_mz')
     pairs = Fragments(mz=spectrum.peaks.mz, intensities=spectrum.peaks.intensities)
