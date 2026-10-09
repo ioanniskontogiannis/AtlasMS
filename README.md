@@ -68,22 +68,35 @@ conda env create -f environment.yml
 ```bash
 conda activate AtlasMS
 ```
-
-### 4. Register the Environment as a Jupyter Kernel if the Python Environment is not visible
-
-To make the environment available in Jupyter Notebook and Jupyter Lab:
+### Navigate to the Scripts Directory
 
 ```bash
-python -m ipykernel install --user --name AtlasMS --display-name "Python (AtlasMS)"
+cd scripts
 ```
 
-### 5. Select the Correct Kernel
+### 4. Launch Jupyter
 
-When opening a notebook, select:
-
-```text
-Python (AtlasMS)
+```bash
+jupyter lab
 ```
 
-from the available kernels.
+or
 
+```bash
+jupyter notebook
+```
+
+All notebooks should automatically run using the Python interpreter from the `AtlasMS` environment.
+
+### 5. Running the notebook
+
+## Preparing Input Files
+
+Before running any scripts, ensure that all required input files are available and that the paths specified in the scripts are updated to match their locations on your system.
+
+
+### Configure Input and Output Paths
+
+1. Open worfklow.ipynb notebook.
+2. Locate the path configuration section near the beginning of the script.
+3. Replace the example paths with the locations of your files and directories.
