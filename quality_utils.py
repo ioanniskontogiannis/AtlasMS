@@ -403,70 +403,6 @@ def get_normalized_entropy(pairs):
     return entropy_norm
 
 def create_quality_score(spectrum):
-    """
-    Compute the full MS/MS spectrum quality score by combining multiple
-    independent quality criteria into a single weighted metric.
-
-    The function extracts the precursor m/z and peak list, identifies the
-    precursor intensity (using a ±5 ppm tolerance), applies hard rules to
-    filter out invalid spectra, computes all component scores, and finally
-    combines them into a weighted quality score with an entropy‑based
-    penalty.
-
-    Hard rules
-    ----------
-    1. Spectra with fewer than 3 peaks receive a score of 0.
-    2. Spectra where the precursor peak intensity is ≥ 0.60 receive a score of 0.
-
-    Component scores
-    ----------------
-    - precursor_intensity_score : evaluates how strong the precursor peak is
-    - informative_peak_score    : counts peaks above noise and outside precursor window
-    - binning_score             : measures m/z coverage across 5 equal bins
-    - intensity_clutterfree_score : MAD‑based intensity variation metric
-    - mz_clutterfree_score      : small‑gap spacing metric for m/z clutter
-    - normalized_entropy        : spectral entropy (0–1)
-    - peak_count_score          : evaluates number of meaningful peaks
-
-    Final score
-    -----------
-    The weighted score is computed as:
-
-        quality_score =
-            0.02 * precursor_intensity_score +
-            0.06 * informative_peak_score +
-            0.10 * binning_score +
-            0.45 * intensity_clutterfree_score +
-            0.35 * mz_clutterfree_score +
-            0.02 * peak_count_score
-
-    A 30% penalty is applied if normalized entropy ≥ 0.8:
-
-        quality_score *= 0.70
-
-    Parameters
-    ----------
-    spectrum : matchms.Spectrum
-        A processed MS/MS spectrum containing peak m/z values, intensities,
-        and precursor information.
-
-    Returns
-    -------
-    tuple
-        A tuple containing:
-        (
-            quality_score,
-            precursor_intensity_score,
-            informative_peak_score,
-            binning_score,
-            intensity_clutterfree_score,
-            mz_clutterfree_score,
-            normalized_entropy,
-            peak_count_score
-        )
-        The first element is the final weighted score; the remaining
-        elements are the individual component scores.
-    """
 
     precursor_mz = spectrum.get('precursor_mz')
     pairs = Fragments(mz=spectrum.peaks.mz, intensities=spectrum.peaks.intensities)
@@ -483,11 +419,11 @@ def create_quality_score(spectrum):
 
     # Hard rule 1: too few peaks
     if len(pairs) < 3:
-        return (0.0, 0, 0, 0, 0, 0, 0, 0)
+        return 0
 
     # Hard rule 2: precursor too intense
     if precursor_intensity is not None and precursor_intensity >= 0.60:
-        return (0.0, 0, 0, 0, 0, 0, 0, 0)
+        return 0
 
     # Component scores
     precursor_intensity_score = get_precursor_intensity_score(precursor_intensity)
@@ -502,28 +438,20 @@ def create_quality_score(spectrum):
 
     # Weighted final score (entropy removed)
     quality_score = (
-        0.05 * precursor_intensity_score +
-        0.05 * informative_peak_score +
-        0.07 * binning_score +
-        0.45 * intensity_clutterfree_score +
-        0.35 * mz_clutterfree_score +
-        0.03 * peak_count_score
-    )
+    0.05 * precursor_intensity_score
+    + 0.05 * informative_peak_score
+    + 0.07 * binning_score
+    + 0.45 * intensity_clutterfree_score
+    + 0.35 * mz_clutterfree_score
+    + 0.03 * peak_count_score
+)
 
     # 30% penalty for high entropy (keep 70% of score)
     if normalized_entropy >= 0.8:
         quality_score *= 0.70
 
-    return (
-        quality_score,
-        precursor_intensity_score,
-        informative_peak_score,
-        binning_score,
-        intensity_clutterfree_score,
-        mz_clutterfree_score,
-        normalized_entropy,
-        peak_count_score
-    )
+    return quality_score
+        
 
 
 
