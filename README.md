@@ -44,4 +44,46 @@ The user has to provide the paths needed in the beginning of "workflow.ipynb" no
            MZCLOUD_COMPOUNDS_14=TRUE/FALSE
            
 
-All files used for this specific project are available at:
+All files used for this specific project are available at Zenodo.
+
+## Getting Started
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/ioanniskontogiannis/automated_spectral_library_processing.git
+cd automated_spectral_library_processing
+```
+
+### 2. Create the Conda Environment
+
+Create the environment using the provided `environment.yml` file:
+
+```bash
+conda env create -f environment.yml
+```
+
+### 3. Activate the Environment
+
+```bash
+conda activate AtlasMS
+```
+
+### 4. Register the Environment as a Jupyter Kernel if the Python Environment is not visible
+
+To make the environment available in Jupyter Notebook and Jupyter Lab:
+
+```bash
+python -m ipykernel install --user --name AtlasMS --display-name "Python (AtlasMS)"
+```
+
+### 5. Select the Correct Kernel
+
+When opening a notebook, select:
+
+```text
+Python (AtlasMS)
+```
+
+from the available kernels.
+
