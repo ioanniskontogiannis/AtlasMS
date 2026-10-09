@@ -1,5 +1,5 @@
 # AtlasMS
-AtlasMS is a comprehensive MS² spectral library for food and environmental contaminants, together with the automated workflow used for its construction, harmonization, annotation, quality assessment, and maintenance. This is a resusable and scalable workflow. Users can add more LC-MS/MS spectra and expand AtlasMS.
+AtlasMS is a comprehensive MS² spectral library tagged for food and environmental contaminants, together with the automated workflow used for its construction, harmonization, annotation, quality assessment, and maintenance. This is a resusable and scalable workflow. Users can add more LC-MS/MS spectra and expand AtlasMS.
  
 The project integrates spectra from multiple public repositories and applies a reproducible processing pipeline to generate a curated, exposomics-oriented spectral resource for suspect screening and non-target analysis.
 
