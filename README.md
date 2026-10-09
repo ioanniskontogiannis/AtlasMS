@@ -1,5 +1,5 @@
 # AtlasMS
-AtlasMS is a comprehensive MS² spectral library tagged for food and environmental contaminants, together with the automated workflow used for its construction, harmonization, annotation, quality assessment, and maintenance. The workflow is built around the [matchms] (https://github.com/matchms/matchms) Python library and provides a reusable, reproducible, and scalable framework for processing and curating tandem mass spectra. Users can add more MS² spectra and compound databases to expand AtlasMS.
+AtlasMS is a comprehensive MS² spectral library tagged for food and environmental contaminants, together with the automated workflow used for its construction, harmonization, annotation, quality assessment, and maintenance. The workflow is built around the [matchms](https://github.com/matchms/matchms) Python library and provides a reusable, reproducible, and scalable framework for processing and curating tandem mass spectra. Users can add more MS² spectra and compound databases to expand AtlasMS.
  
 The project integrates spectra from multiple public repositories and applies a reproducible processing pipeline to generate a curated, exposomics-oriented spectral resource for suspect screening and non-target analysis.
 
