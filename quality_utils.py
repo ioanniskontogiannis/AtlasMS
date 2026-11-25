@@ -398,12 +398,12 @@ def create_quality_score(spectrum):
 
     # Weighted final score (entropy removed)
     quality_score = (
-    0.050 * precursor_intensity_score
-    + 0.117 * informative_peak_score
-    + 0.142 * binning_score
+    0.051 * precursor_intensity_score
+    + 0.119 * informative_peak_score
+    + 0.138 * binning_score
     + 0.301 * intensity_clutterfree_score
-    + 0.364 * mz_clutterfree_score
-    + 0.025 * peak_count_score
+    + 0.366 * mz_clutterfree_score
+    + 0.026 * peak_count_score
 )
 
     # 30% penalty for high entropy (keep 70% of score)
